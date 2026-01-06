@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Root Word : POSE</title>
+
+<style>
+/* =====================
+   SCREEN STYLE
+===================== */
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  margin: 20px;
+  background: #fafafa;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.top-bar {
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+.top-bar button {
+  padding: 8px 16px;
+  font-size: 14px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  background: #4caf50;
+  color: white;
+  margin: 0 4px;
+}
+
+.container {
+  display: flex;
+  gap: 20px;
+}
+
+.items {
+  flex: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.item {
+  background: #fff;
+  border: 2px solid #ddd;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  gap: 10px;
+  cursor: pointer;
+  align-items: center;
+}
+
+.item.active {
+  border-color: #4caf50;
+  background: #f0fff4;
+}
+
+.item img {
+  width: 120px;
+}
+
+.meaning {
+  font-size: 14px;
+  color: #444;
+}
+
+.word {
+  font-size: 22px;
+  font-weight: bold;
+  margin-top: 6px;
+}
+
+.prefixes {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.prefixes button {
+  font-size: 18px;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  background: #eee;
+}
+
+/* 印刷用に備えて非表示 */
+.print-header,
+.prefix-list {
+  display: none;
+}
+
+/* =====================
+   PRINT (PDF) STYLE
+===================== */
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+
+  body {
+    background: white;
+    margin: 0;
+  }
+
+  .top-bar,
+  .prefixes {
+    display: none;
+  }
+
+  .print-header,
+  .prefix-list {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+
+  .container {
+    display: block;
+  }
+
+  .item {
+    border: 1px solid #000;
+    page-break-inside: avoid;
+  }
+
+  .item img {
+    width: 80px;
+  }
+
+  .word {
+    font-size: 18px;
+    letter-spacing: 2px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<h1>Root Word : POSE</h1>
+
+<div class="print-header">
+  Name: ____________________________　
+  Date: ____________________
+</div>
+
+<div class="prefix-list">
+  <strong>Prefixes:</strong>
+  com / decom / ex / im / op / pro
+</div>
+
+<div class="top-bar">
+  <button onclick="shuffleGame()">🔀 Shuffle</button>
+  <button onclick="window.print()">🖨 印刷用PDF</button>
+</div>
+
+<div class="container">
+  <div class="items" id="items"></div>
+
+  <div class="prefixes">
+    <button onclick="choosePrefix('com')">com</button>
+    <button onclick="choosePrefix('decom')">decom</button>
+    <button onclick="choosePrefix('ex')">ex</button>
+    <button onclick="choosePrefix('im')">im</button>
+    <button onclick="choosePrefix('op')">op</button>
+    <button onclick="choosePrefix('pro')">pro</button>
+  </div>
+</div>
+
+<script>
+const DATA = [
+  { img: "compose.png",   meaning: "組み立てる", answer: "compose" },
+  { img: "propose.png",   meaning: "提案する",   answer: "propose" },
+  { img: "decompose.png", meaning: "分解する",   answer: "decompose" },
+  { img: "impose.png",    meaning: "押しつける", answer: "impose" },
+  { img: "expose.png",    meaning: "さらす",     answer: "expose" },
+  { img: "oppose.png",    meaning: "反対する",   answer: "oppose" }
+];
+
+let currentIndex = null;
+const itemsDiv = document.getElementById("items");
+
+function render() {
+  itemsDiv.innerHTML = "";
+  DATA.forEach((d, i) => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.onclick = () => selectItem(i);
+    div.innerHTML = `
+      <div>${i + 1}</div>
+      <img src="${d.img}">
+      <div>
+        <div class="meaning">${d.meaning}</div>
+        <div class="word">________ pose</div>
+      </div>
+    `;
+    itemsDiv.appendChild(div);
+  });
+  currentIndex = null;
+}
+render();
+
+function selectItem(i) {
+  document.querySelectorAll(".item").forEach(e => e.classList.remove("active"));
+  document.querySelectorAll(".item")[i].classList.add("active");
+  currentIndex = i;
+}
+
+function choosePrefix(prefix) {
+  if (currentIndex === null) return;
+  const trial = prefix + "pose";
+  if (trial === DATA[currentIndex].answer) {
+    document.querySelectorAll(".word")[currentIndex].textContent = trial;
+    const u = new SpeechSynthesisUtterance(trial);
+    u.lang = "en-US";
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  } else {
+    const ctx = new AudioContext();
+    const o = ctx.createOscillator();
+    o.frequency.value = 200;
+    o.connect(ctx.destination);
+    o.start();
+    setTimeout(() => o.stop(), 300);
+  }
+}
+
+function shuffleGame() {
+  DATA.sort(() => Math.random() - 0.5);
+  render();
+}
+</script>
+
+</body>
+</html>
